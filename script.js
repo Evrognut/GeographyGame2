@@ -38,13 +38,19 @@
     { id: 'fuji', name: 'Mount Fuji', kind: 'Landmark', city: 'Honshu, Japan', latitude: 35.3606, longitude: 138.7274, clue: 'Japan’s tallest mountain has a near-symmetrical cone.' }
   ];
 
-  const mapBounds = { width: 1000, height: 500, north: 85, south: -60 };
+  const mapBounds = { width: 1000, height: 500, north: 90, south: -90 };
   const svgNS = 'http://www.w3.org/2000/svg';
   let rounds = [];
   let roundIndex = 0;
   let totalScore = 0;
   let roundResults = [];
   let hasGuessed = false;
+
+  window.worldMapPaths.forEach((pathData) => {
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', pathData);
+    document.getElementById('land').appendChild(path);
+  });
 
   function shuffle(items) {
     const shuffled = [...items];
@@ -116,7 +122,7 @@
     nextButton.innerHTML = roundIndex === 4 ? 'See final score <span aria-hidden="true">→</span>' : 'Next place <span aria-hidden="true">→</span>';
     instruction.lastElementChild.textContent = 'Tap anywhere on the map to place your pin';
     footerNote.textContent = 'Click to drop your pin';
-    map.querySelector('#map-desc').textContent = `A simplified world map. Click to guess where ${destination.name} is located.`;
+    map.querySelector('#map-desc').textContent = `A world map with detailed country outlines. Click to guess where ${destination.name} is located.`;
     hitArea.setAttribute('aria-label', `Place your guess for ${destination.name} on the world map`);
     resetMap();
   }
@@ -143,12 +149,25 @@
     totalScore += score;
     placeMarker(guessMarker, { x, y });
     placeMarker(targetMarker, answer);
-    const line = document.createElementNS(svgNS, 'line');
-    line.setAttribute('x1', x);
-    line.setAttribute('y1', y);
-    line.setAttribute('x2', answer.x);
-    line.setAttribute('y2', answer.y);
-    guessLine.appendChild(line);
+    const appendLine = (x1, y1, x2, y2) => {
+      const line = document.createElementNS(svgNS, 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      guessLine.appendChild(line);
+    };
+    if (Math.abs(answer.x - x) > mapBounds.width / 2) {
+      const wrappedAnswerX = answer.x < x ? answer.x + mapBounds.width : answer.x - mapBounds.width;
+      const edgeX = wrappedAnswerX > x ? mapBounds.width : 0;
+      const oppositeEdgeX = edgeX === 0 ? mapBounds.width : 0;
+      const seamRatio = (edgeX - x) / (wrappedAnswerX - x);
+      const seamY = y + seamRatio * (answer.y - y);
+      appendLine(x, y, edgeX, seamY);
+      appendLine(oppositeEdgeX, seamY, answer.x, answer.y);
+    } else {
+      appendLine(x, y, answer.x, answer.y);
+    }
     guessLine.removeAttribute('hidden');
 
     resultTitle.textContent = distance < 100 ? 'Incredible pinpoint!' : distance < 1000 ? 'Nice sense of direction!' : 'Thanks for taking a guess!';

@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#f6f5ef">
     <title>Pinpoint — A Geography Game</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="world-map-data.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -48,13 +49,13 @@
         </div>
 
         <div class="map-panel">
-          <div class="map-topline"><span><i class="live-dot"></i> WORLD MAP</span><span class="map-coordinates">🌐 &nbsp; 1 : 40,000,000</span></div>
+          <div class="map-topline"><span><i class="live-dot"></i> WORLD MAP</span><span class="map-coordinates">🌐 &nbsp; LON / LAT · 30° GRID</span></div>
           <div class="map-wrap">
             <svg id="world-map" class="world-map" viewBox="0 0 1000 500" role="img" aria-labelledby="map-title map-desc" preserveAspectRatio="xMidYMid meet">
               <title id="map-title">Clickable world map</title>
-              <desc id="map-desc">A simplified world map. Click to guess the location of the place in the prompt.</desc>
+              <desc id="map-desc">A world map with detailed country outlines. Click to guess the location of the place in the prompt.</desc>
               <defs>
-                <pattern id="grid" width="83.333" height="83.333" patternUnits="userSpaceOnUse">
+                <pattern id="grid" width="83.333" height="41.667" patternUnits="userSpaceOnUse">
                   <path d="M 83.333 0 L 0 0 0 83.333" fill="none" stroke="#b7d0ca" stroke-width="1" opacity=".52"/>
                 </pattern>
                 <filter id="pin-shadow" x="-100%" y="-100%" width="300%" height="300%">
@@ -63,32 +64,7 @@
               </defs>
               <rect width="1000" height="500" class="ocean"/>
               <rect width="1000" height="500" fill="url(#grid)" pointer-events="none"/>
-              <g class="land" pointer-events="none">
-                <path d="M70 85 92 61 131 54 156 40 194 44 212 58 247 54 269 67 286 88 278 107 294 119 281 137 260 145 247 165 230 169 217 187 205 195 199 220 183 229 177 253 162 268 153 300 137 326 121 317 118 293 102 281 101 260 88 246 93 222 76 207 81 185 63 165 70 145 58 126 70 108Z"/>
-                <path d="M264 222 286 212 306 222 322 243 328 270 320 293 309 318 305 350 291 376 284 406 271 429 256 418 254 393 244 372 249 346 238 325 242 302 230 283 238 259 226 243Z"/>
-                <path d="M454 105 472 91 493 94 507 107 501 123 482 128 466 119Z"/>
-                <path d="M474 143 494 131 519 136 540 155 553 184 548 211 560 235 550 266 540 299 521 327 514 356 496 381 481 371 476 348 464 326 466 297 455 275 460 249 448 226 454 203 443 181 452 163Z"/>
-                <path d="M492 103 507 76 532 58 563 48 591 51 613 41 644 51 666 48 694 59 723 56 753 69 786 67 820 79 849 96 878 104 904 119 925 137 918 152 893 157 879 171 855 169 843 184 817 185 801 199 780 195 766 209 741 201 728 215 706 205 689 218 668 212 651 222 631 211 612 220 595 207 577 215 562 197 547 189 540 170 523 166 519 145 504 133Z"/>
-                <path d="M560 205 575 207 586 222 579 235 567 230Z"/>
-                <path d="M591 224 616 213 641 220 657 239 663 263 678 283 674 309 661 325 650 349 631 367 617 357 609 334 594 322 588 299 574 281 578 257 566 241Z"/>
-                <path d="M704 232 720 221 737 228 742 244 733 257 718 256Z"/>
-                <path d="M700 276 717 270 729 282 724 300 711 305 700 294Z"/>
-                <path d="M778 329 802 321 828 328 846 340 841 355 823 360 811 373 793 365 783 350Z"/>
-                <path d="M915 376 925 370 935 375 933 387 922 390Z"/>
-                <path d="M190 52 201 44 212 48 210 58 198 62Z"/>
-                <path d="M315 101 321 96 327 100 325 109 318 110Z"/>
-                <path d="M535 377 542 374 547 380 542 386 536 384Z"/>
-                <path d="M681 348 687 345 691 351 687 356 681 354Z"/>
-              </g>
-              <g class="labels" aria-hidden="true" pointer-events="none">
-                <text x="166" y="166">NORTH AMERICA</text>
-                <text x="287" y="300">SOUTH AMERICA</text>
-                <text x="490" y="183">AFRICA</text>
-                <text x="665" y="137">ASIA</text>
-                <text x="612" y="290">INDIAN OCEAN</text>
-                <text x="810" y="282">PACIFIC</text>
-                <text x="465" y="467">SOUTHERN OCEAN</text>
-              </g>
+              <g id="land" class="land" pointer-events="none" fill-rule="evenodd"></g>
               <g id="guess-line" class="guess-line" hidden pointer-events="none"></g>
               <g id="guess-marker" class="guess-marker" hidden pointer-events="none" filter="url(#pin-shadow)">
                 <circle class="guess-halo" r="15"/>
