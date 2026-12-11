@@ -1,15 +1,18 @@
 # Geography Guessing Game Plan
 
 ## Goal
-Create a fun browser game where players guess the locations of cities and landmarks on a world map.
+Create a fun browser geography game with a map guessing round and a timed flag identification round.
 
 ## Who it is for
 Casual players who enjoy geography games and want to play at their own pace.
 
 ## Must-have features
-- A five-round game with a mix of city and landmark prompts.
+- Round 1: five guesses across cities and landmarks on a world map.
+- Round 2: five flags, with 10 seconds to type each country name.
+- A combined score and round-by-round recap after both rounds.
 - An interactive world map where players click to place each guess.
-- After each guess, show how close it was and award points; show the final score after round five.
+- After each map guess, show distance and points; award 1,000 points for each correct flag answer.
+- Show a combined final score after both rounds.
 
 ## Nice-to-haves
 - Optional hints or difficulty settings.
@@ -17,6 +20,6 @@ Casual players who enjoy geography games and want to play at their own pace.
 - Sound effects or small visual celebrations for close guesses.
 
 ## Out of scope
-- Timed rounds; players can take their time.
+- Timers during map guesses; the flag round is timed by design.
 - Multiplayer, accounts, or online leaderboards.
 - A full geography course or detailed lessons.
