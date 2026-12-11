@@ -18,7 +18,7 @@
         </a>
         <div class="topbar-right">
           <span class="edition">A LITTLE WORLD TOUR</span>
-          <div class="score-pill" aria-live="polite"><span id="round-label">ROUND 1 / 5</span><i></i><strong id="total-score">0</strong><span>PTS</span></div>
+          <div class="score-pill" aria-live="polite"><span id="round-label">ROUND 1 / 2</span><i></i><strong id="total-score">0</strong><span>PTS</span></div>
         </div>
       </header>
 
@@ -86,12 +86,33 @@
           <div class="eyebrow"><span class="eyebrow-dot"></span> TOUR COMPLETE</div>
           <h1 id="final-title">Nicely <em>explored.</em></h1>
           <p class="intro">You found your way around the world. Ready for another trip?</p>
-          <div class="final-score-card"><span>YOUR FINAL SCORE</span><strong id="final-score">0</strong><span>out of 25,000 points</span></div>
+          <div class="final-score-card"><span>YOUR FINAL SCORE</span><strong id="final-score">0</strong><span>out of 30,000 points</span></div>
           <button class="primary-button replay-button" id="replay-button" type="button">Play again <span aria-hidden="true">↻</span></button>
         </div>
         <div class="round-list-card">
           <div class="round-list-heading"><span>THIS TRIP</span><span>POINTS</span></div>
           <ol id="round-list" class="round-list"></ol>
+        </div>
+      </section>
+
+      <section class="flag-screen" id="flag-screen" aria-labelledby="flag-title" hidden>
+        <div class="flag-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> ROUND 2 · FLAG SPRINT</div>
+          <h1 id="flag-title">Name that <em>flag.</em></h1>
+          <p class="intro">Type the country before the timer runs out. You have 10 seconds for each flag.</p>
+          <div class="flag-progress"><span id="flag-progress-label">FLAG 1 / 5</span><span><strong id="flag-score">0</strong> PTS</span></div>
+          <div class="flag-timer" id="flag-timer" role="timer" aria-live="off"><span id="flag-time">10</span><small>SECONDS</small></div>
+          <p class="flag-feedback" id="flag-feedback" aria-live="polite">Type a country name and press Enter.</p>
+          <form class="flag-form" id="flag-form" autocomplete="off">
+            <label for="country-answer">COUNTRY NAME</label>
+            <div class="flag-input-row"><input id="country-answer" name="country" type="text" placeholder="e.g. Brazil" spellcheck="false" required><button class="primary-button" id="flag-submit" type="submit">Check answer</button></div>
+          </form>
+          <button class="primary-button flag-next" id="flag-next" type="button" hidden>Next flag <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="flag-card" aria-label="Country flag to identify">
+          <div class="flag-card-top"><span><i class="live-dot"></i> NAME THE COUNTRY</span><span id="flag-card-step">01 / 05</span></div>
+          <div class="flag-art" id="flag-art" aria-hidden="true"></div>
+          <p>Which country does this flag belong to?</p>
         </div>
       </section>
 

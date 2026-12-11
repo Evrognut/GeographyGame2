@@ -20,6 +20,18 @@
   const instruction = document.getElementById('map-instruction');
   const footerNote = document.getElementById('map-footer-note');
   const finalScreen = document.getElementById('final-screen');
+  const flagScreen = document.getElementById('flag-screen');
+  const flagForm = document.getElementById('flag-form');
+  const countryAnswer = document.getElementById('country-answer');
+  const flagArt = document.getElementById('flag-art');
+  const flagTime = document.getElementById('flag-time');
+  const flagTimer = document.getElementById('flag-timer');
+  const flagFeedback = document.getElementById('flag-feedback');
+  const flagNext = document.getElementById('flag-next');
+  const flagProgress = document.getElementById('flag-progress-label');
+  const flagCardStep = document.getElementById('flag-card-step');
+  const flagScoreLabel = document.getElementById('flag-score');
+  const flagSubmit = document.getElementById('flag-submit');
   const finalScore = document.getElementById('final-score');
   const roundList = document.getElementById('round-list');
 
@@ -45,6 +57,20 @@
   let totalScore = 0;
   let roundResults = [];
   let hasGuessed = false;
+  let flagIndex = 0;
+  let flagScore = 0;
+  let flagResults = [];
+  let secondsLeft = 10;
+  let timerId = null;
+  let flagAnswered = false;
+
+  const flags = [
+    { country: 'Japan', emoji: '🇯🇵', aliases: ['japan'] },
+    { country: 'Brazil', emoji: '🇧🇷', aliases: ['brazil'] },
+    { country: 'Kenya', emoji: '🇰🇪', aliases: ['kenya'] },
+    { country: 'Canada', emoji: '🇨🇦', aliases: ['canada'] },
+    { country: 'Greece', emoji: '🇬🇷', aliases: ['greece'] }
+  ];
 
   window.worldMapPaths.forEach((pathData) => {
     const path = document.createElementNS(svgNS, 'path');
@@ -109,6 +135,7 @@
     hasGuessed = false;
     gameLayout.hidden = false;
     finalScreen.hidden = true;
+    flagScreen.hidden = true;
     gameCopy.classList.remove('has-result');
     result.hidden = true;
     clueText.hidden = true;
@@ -117,9 +144,9 @@
     hintButton.setAttribute('aria-expanded', 'false');
     placeName.textContent = destination.name;
     placeKind.textContent = destination.kind;
-    roundLabel.textContent = `ROUND ${roundIndex + 1} / 5`;
+    roundLabel.textContent = `ROUND 1 / 2 · MAP ${roundIndex + 1} / 5`;
     totalScoreLabel.textContent = totalScore.toLocaleString();
-    nextButton.innerHTML = roundIndex === 4 ? 'See final score <span aria-hidden="true">→</span>' : 'Next place <span aria-hidden="true">→</span>';
+    nextButton.innerHTML = roundIndex === rounds.length - 1 ? 'Start flag round <span aria-hidden="true">→</span>' : 'Next place <span aria-hidden="true">→</span>';
     instruction.lastElementChild.textContent = 'Tap anywhere on the map to place your pin';
     footerNote.textContent = 'Click to drop your pin';
     map.querySelector('#map-desc').textContent = `A world map with detailed country outlines. Click to guess where ${destination.name} is located.`;
@@ -184,19 +211,22 @@
   }
 
   function showFinalScore() {
+    stopFlagTimer();
     gameLayout.hidden = true;
+    flagScreen.hidden = true;
     finalScreen.hidden = false;
     roundLabel.textContent = 'TRIP COMPLETE';
     totalScoreLabel.textContent = totalScore.toLocaleString();
     finalScore.textContent = totalScore.toLocaleString();
+    document.querySelector('.final-score-card span:last-child').textContent = 'out of 30,000 points';
     roundList.replaceChildren();
-    roundResults.forEach(({ place, score, distance }) => {
+    [...roundResults, ...flagResults].forEach(({ place, score, distance, flag }) => {
       const item = document.createElement('li');
       const name = document.createElement('span');
       const detail = document.createElement('small');
       const points = document.createElement('strong');
-      name.textContent = place.name;
-      detail.textContent = `${place.kind} · ${formatDistance(distance)}`;
+      name.textContent = flag ? `${flag.emoji} ${flag.country}` : place.name;
+      detail.textContent = flag ? 'Flag round' : `${place.kind} · ${formatDistance(distance)}`;
       points.textContent = score.toLocaleString();
       item.append(name, detail, points);
       roundList.append(item);
@@ -207,7 +237,7 @@
   function advanceRound() {
     if (!hasGuessed) return;
     if (roundIndex === rounds.length - 1) {
-      showFinalScore();
+      startFlagRound();
       return;
     }
     roundIndex += 1;
@@ -219,8 +249,90 @@
     roundIndex = 0;
     totalScore = 0;
     roundResults = [];
+    flagResults = [];
+    flagScore = 0;
+    roundLabel.textContent = 'ROUND 1 / 2';
+    document.querySelector('.final-score-card span:last-child').textContent = 'out of 30,000 points';
     renderRound();
     document.getElementById('map-hit-area').focus();
+  }
+
+  function stopFlagTimer() {
+    if (timerId !== null) window.clearInterval(timerId);
+    timerId = null;
+  }
+
+  function startFlagRound() {
+    gameLayout.hidden = true;
+    finalScreen.hidden = true;
+    flagScreen.hidden = false;
+    roundLabel.textContent = 'ROUND 2 / 2';
+    totalScoreLabel.textContent = totalScore.toLocaleString();
+    flagIndex = 0;
+    flagScore = 0;
+    flagResults = [];
+    renderFlag();
+  }
+
+  function renderFlag() {
+    stopFlagTimer();
+    const flag = flags[flagIndex];
+    flagAnswered = false;
+    secondsLeft = 10;
+    flagTime.textContent = secondsLeft;
+    flagTimer.classList.remove('is-low');
+    flagProgress.textContent = `FLAG ${flagIndex + 1} / ${flags.length}`;
+    flagCardStep.textContent = `${String(flagIndex + 1).padStart(2, '0')} / ${String(flags.length).padStart(2, '0')}`;
+    flagScoreLabel.textContent = flagScore.toLocaleString();
+    flagArt.textContent = flag.emoji;
+    flagFeedback.textContent = 'Type a country name and press Enter.';
+    flagFeedback.className = 'flag-feedback';
+    flagForm.hidden = false;
+    countryAnswer.disabled = false;
+    flagSubmit.disabled = false;
+    countryAnswer.value = '';
+    flagNext.hidden = true;
+    flagNext.textContent = flagIndex === flags.length - 1 ? 'See final score →' : 'Next flag →';
+    countryAnswer.focus();
+    timerId = window.setInterval(() => {
+      secondsLeft -= 1;
+      flagTime.textContent = secondsLeft;
+      if (secondsLeft <= 3) flagTimer.classList.add('is-low');
+      if (secondsLeft <= 0) resolveFlag(false, true);
+    }, 1000);
+  }
+
+  function resolveFlag(correct, timedOut = false) {
+    if (flagAnswered) return;
+    flagAnswered = true;
+    stopFlagTimer();
+    const flag = flags[flagIndex];
+    const earned = correct ? 1000 : 0;
+    flagScore += earned;
+    totalScore += earned;
+    flagScoreLabel.textContent = flagScore.toLocaleString();
+    totalScoreLabel.textContent = totalScore.toLocaleString();
+    countryAnswer.disabled = true;
+    flagSubmit.disabled = true;
+    if (correct) {
+      flagFeedback.textContent = `Correct! ${flag.country} earns 1,000 points.`;
+      flagFeedback.className = 'flag-feedback is-correct';
+    } else {
+      flagFeedback.textContent = timedOut ? `Time’s up! The answer was ${flag.country}.` : `Not quite. The answer was ${flag.country}.`;
+      flagFeedback.className = 'flag-feedback is-wrong';
+    }
+    flagResults.push({ flag, score: earned });
+    flagNext.hidden = false;
+  }
+
+  function advanceFlag() {
+    if (!flagAnswered) return;
+    if (flagIndex === flags.length - 1) {
+      showFinalScore();
+      return;
+    }
+    flagIndex += 1;
+    renderFlag();
   }
 
   hintButton.addEventListener('click', () => {
@@ -239,6 +351,13 @@
     hitArea.dispatchEvent(new MouseEvent('click', { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }));
   });
   nextButton.addEventListener('click', advanceRound);
+  flagForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const answer = countryAnswer.value.trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const correct = flags[flagIndex].aliases.some((alias) => alias.replace(/[^\p{L}\p{N}]/gu, '') === answer);
+    resolveFlag(correct);
+  });
+  flagNext.addEventListener('click', advanceFlag);
   document.getElementById('replay-button').addEventListener('click', startGame);
 
   startGame();
